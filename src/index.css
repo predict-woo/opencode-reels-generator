@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+@theme {
+  --font-main: "SF Pro Text", Helvetica, Arial, sans-serif;
+  --color-accent: #86a8e7;
+}

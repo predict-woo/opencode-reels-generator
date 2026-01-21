@@ -14,10 +14,8 @@ export const Atom: React.FC<{
   return (
     <svg
       viewBox={`0 0 ${config.width} ${config.height}`}
-      style={{
-        position: "absolute",
-        transform: `scale(${scale})`,
-      }}
+      className="absolute"
+      style={{ transform: `scale(${scale})` }}
     >
       <defs>
         <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">

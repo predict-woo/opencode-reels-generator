@@ -7,8 +7,6 @@ const getCircumferenceOfArc = (rx: number, ry: number) => {
 
 const rx = 135;
 const ry = 300;
-const cx = 960;
-const cy = 540;
 const arcLength = getCircumferenceOfArc(rx, ry);
 const strokeWidth = 30;
 
@@ -27,10 +25,8 @@ export const Arc: React.FC<{
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      style={{
-        position: "absolute",
-        transform: `rotate(${rotation * rotateProgress}deg)`,
-      }}
+      className="absolute"
+      style={{ transform: `rotate(${rotation * rotateProgress}deg)` }}
     >
       <defs>
         <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
@@ -39,8 +35,8 @@ export const Arc: React.FC<{
         </linearGradient>
       </defs>
       <ellipse
-        cx={cx}
-        cy={cy}
+        cx={width / 2}
+        cy={height / 2}
         rx={rx}
         ry={ry}
         fill="none"

@@ -1,22 +1,5 @@
 import React from "react";
 import { spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { FONT_FAMILY } from "./constants";
-
-const title: React.CSSProperties = {
-  fontFamily: FONT_FAMILY,
-  fontWeight: "bold",
-  fontSize: 100,
-  textAlign: "center",
-  position: "absolute",
-  bottom: 160,
-  width: "100%",
-};
-
-const word: React.CSSProperties = {
-  marginLeft: 10,
-  marginRight: 10,
-  display: "inline-block",
-};
 
 export const Title: React.FC<{
   readonly titleText: string;
@@ -28,7 +11,7 @@ export const Title: React.FC<{
   const words = titleText.split(" ");
 
   return (
-    <h1 style={title}>
+    <h1 className="font-main font-bold text-[64px] text-center absolute bottom-[220px] w-full">
       {words.map((t, i) => {
         const delay = i * 5;
 
@@ -43,8 +26,8 @@ export const Title: React.FC<{
         return (
           <span
             key={t}
+            className="mx-2.5 inline-block"
             style={{
-              ...word,
               color: titleColor,
               transform: `scale(${scale})`,
             }}
