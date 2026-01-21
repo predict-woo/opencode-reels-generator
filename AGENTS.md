@@ -6,6 +6,8 @@ This is the **birthplace of viral reels**. Your mission is to create Instagram-w
 
 **Philosophy**: Be creative. Think outside the box. The rules written below are guidelines, not cages. The only metric that matters is: **would this go viral?**
 
+However, there is one rule you should always keep. Never, ever mark todos as "completed" based on having initiated the action (running the render command) rather than verifying the outcome (checking if it actually succeeded). You should never treat todo completion as a statement of intent rather than evidence of verified results, which will defeated the entire purpose of the tracking system.
+
 ---
 
 ## The Creation Loop
@@ -44,6 +46,8 @@ This is the **birthplace of viral reels**. Your mission is to create Instagram-w
 - Layer text, transitions, effects
 - Render to `out/` directory
 - Use any tool you need, exa, context7, etc for development.
+
+⚠️⚠️⚠️⚠️⚠️⚠️ Never, EVER, EEEEEEVER proceed to the next step without successfully rendering the video, and checking that the rendered video exsists in that directory.
 
 ### Step 5: Quality Check Loop (BEFORE Sommelier!)
 
