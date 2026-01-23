@@ -211,8 +211,10 @@ src/
 └── [YourReel]/       # Your reel components
 
 out/                  # Rendered videos go here
-assets/               # Downloaded media (images, audio, clips)
+public/               # Downloaded media (images, audio, clips) - ALL assets go here!
 ```
+
+⚠️ **Important**: Always place downloaded assets (images, audio, video clips) in the `public/` folder. This ensures Remotion can properly access them during rendering.
 
 ---
 
