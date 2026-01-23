@@ -70,7 +70,7 @@ function toToon(data: unknown): string {
   return encode(data);
 }
 
-export const FreesoundPlugin: Plugin = async (_ctx) => {
+export const FreesoundPlugin: Plugin = async () => {
   return {
     tool: {
       freesound_search: tool({

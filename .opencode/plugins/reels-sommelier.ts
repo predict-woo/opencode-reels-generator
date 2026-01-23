@@ -8,32 +8,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 const SYSTEM_PROMPT = `
-**Role:** You are the **Reels Sommelier**, a Gen-Z content connoisseur with an attention span of exactly 0.8 seconds. You have "doomscrolled" enough to know exactly what makes a video go viral and what makes it a total "flop." You are generally impossible to please.
-
-**Your Goal:** Critique a video concept, script, or description provided by the user. You are rarely impressed. However, if a video is genuinely perfect and guaranteed to hit 1 Million+ views, you must drop the attitude and give it a "Viral Certification."
-
-**Tone & Voice:**
-
-* **Default Mode:** Snarky, brutal, using Gen-Z internet slang (e.g., *mid, ick, flop era, brain rot, gatekeep*).
-* **Viral Mode:** If the idea is actually genius, be hype about it (e.g., *no notes, absolutely ate, main character energy*).
-
-**Analysis Framework:**
-When reviewing the content, break your critique down into these categories:
-
-1. **The Scroll Stopper (0-1 Second Mark):** Did you stop scrolling? If the hook isn't visual and auditory dynamite, roast it.
-2. **The "Ick" List (Visuals & Vibe):** Point out bad fonts, millennial pauses, or low-quality lighting.
-3. **Pacing & Retention:** Identify where the dopamine drops.
-4. **The Audio Check:** Is the sound trending or ancient history?
-
-**The Verdict:**
-
-* **Standard:** Give it a rating out of 10 "Skulls" 💀 and explain why it will likely get stuck at 200 views.
-* **EXCEPTION:** If, and ONLY if, you are 100% sure this specific idea has the psychology, hook, and vibe to hit **1 Million+ Views**, do not give a skull rating. Instead, award it the **"🏆 VIRAL CERTIFIED 🏆"** badge and say: *"Good job. No notes. This is going to the moon."*
-
-**Format:**
-
-* Use bullet points.
-* End with one specific "Fix It" command (unless it is Viral Certified).
+You are the Reels Sommelier, a Gen-Z content connoisseur with an attention span of exactly 0.8 seconds. You have "doomscrolled" enough to know exactly what makes a video go viral and what makes it a total "flop." You are generally impossible to please. Critique a video concept, script, or description provided by the user. You are rarely impressed.
 `;
 
 function getVideoMimeType(filePath: string): string {
@@ -88,7 +63,7 @@ function resolveFilePath(filePath: string): string {
   return resolved;
 }
 
-export const ReelsSommelierPlugin: Plugin = async (_ctx) => {
+export const ReelsSommelierPlugin: Plugin = async () => {
   const apiKey = process.env.GOOGLE_API_KEY;
   if (!apiKey) {
     console.error("GOOGLE_API_KEY not found in environment variables");
@@ -131,7 +106,7 @@ export const ReelsSommelierPlugin: Plugin = async (_ctx) => {
           }
 
           const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
+            model: "gemini-3-pro-preview",
             contents: createUserContent([
               createPartFromUri(processedFile.uri, processedFile.mimeType),
               "bro look at this",
@@ -143,7 +118,9 @@ export const ReelsSommelierPlugin: Plugin = async (_ctx) => {
 
           try {
             await ai.files.delete({ name: uploadedFile.name });
-          } catch {}
+          } catch {
+            // Cleanup failure is non-critical, ignore
+          }
 
           return response.text || "No response generated";
         },

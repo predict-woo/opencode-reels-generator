@@ -75,14 +75,14 @@ function resolveFilePath(filePath: string, type: string): string {
   return resolved;
 }
 
-export const GeminiVideoPlugin: Plugin = async (_ctx) => {
+export const GeminiVideoPlugin: Plugin = async () => {
   const apiKey = process.env.GOOGLE_API_KEY;
   if (!apiKey) {
     console.error("GOOGLE_API_KEY not found in environment variables");
   }
 
   const ai = new GoogleGenAI({ apiKey: apiKey || "" });
-  const defaultModel = "gemini-2.5-flash";
+  const defaultModel = "gemini-3-pro-preview";
 
   return {
     tool: {
@@ -147,7 +147,9 @@ export const GeminiVideoPlugin: Plugin = async (_ctx) => {
 
           try {
             await ai.files.delete({ name: uploadedFile.name });
-          } catch {}
+          } catch {
+            // Cleanup failure is non-critical, ignore
+          }
 
           return response.text || "No response generated";
         },
@@ -208,7 +210,9 @@ export const GeminiVideoPlugin: Plugin = async (_ctx) => {
 
           try {
             await ai.files.delete({ name: uploadedFile.name });
-          } catch {}
+          } catch {
+            // Cleanup failure is non-critical, ignore
+          }
 
           return response.text || "No response generated";
         },
