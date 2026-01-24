@@ -140,6 +140,8 @@ const EXPERT_REVIEW_PROMPT = `Review this 30-second reel. Give specific, actiona
 - Transitions and effects
 - Overall polish and professional quality
 
+IMPORTANT: This video will be watched on small phone screens while scrolling, NOT on large monitors. Evaluate everything through this lens—text must be large enough to read on a 6-inch screen, details must be visible at small sizes, and visual hierarchy must work at mobile scale.
+
 Be specific with timestamps. What needs to be fixed before this can ship?
 
 Set passed=true if this is ready to ship (minor issues only).

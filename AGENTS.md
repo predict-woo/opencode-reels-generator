@@ -6,6 +6,40 @@ This is the **birthplace of viral reels**. Your mission is to create Instagram-w
 
 **Philosophy**: Be creative. Think outside the box. The only metric that matters is: **would this go viral?**
 
+**Mobile-First**: Your reels will be watched on small phone screens while scrolling, NOT on large monitors. Always design with this in mind—text must be large enough to read on a 6-inch screen, details must be visible at small sizes, and visual hierarchy must work at mobile scale.
+
+---
+
+## Design Guidelines
+
+### Canvas & Safe Zones
+
+**Canvas**: 1080 × 1920 pixels (9:16 aspect ratio)
+
+Instagram overlays UI elements that obscure content. Keep important elements within the safe zone:
+
+| Edge   | Buffer | Reason                                  |
+| ------ | ------ | --------------------------------------- |
+| Top    | 250px  | Username, follow button                 |
+| Bottom | 320px  | Caption, like/comment/share, audio info |
+| Left   | 60px   | Edge clipping                           |
+| Right  | 120px  | UI buttons                              |
+
+**Effective safe zone**: ~1080 × 1420px centered area (the "central 80%")
+
+### Text Size
+
+- **Minimum 48-60px** for captions and subtitles
+- **Larger for hooks** and key messages (70-100px+)
+- When in doubt, go bigger—small text is unreadable while scrolling
+
+### Quick Checklist
+
+- [ ] All critical content within central 80%
+- [ ] No important text in top 250px or bottom 320px
+- [ ] Text is 48px minimum
+- [ ] Readable at arm's length on a 6-inch phone
+
 ---
 
 ## The Workflow State Machine
