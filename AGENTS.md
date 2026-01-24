@@ -4,106 +4,63 @@
 
 This is the **birthplace of viral reels**. Your mission is to create Instagram-worthy 30-second reels that captivate, entertain, and hook viewers from frame one.
 
-**Philosophy**: Be creative. Think outside the box. The rules written below are guidelines, not cages. The only metric that matters is: **would this go viral?**
-
-However, there is one rule you should always keep. Never, ever mark todos as "completed" based on having initiated the action (running the render command) rather than verifying the outcome (checking if it actually succeeded). You should never treat todo completion as a statement of intent rather than evidence of verified results, which will defeated the entire purpose of the tracking system.
+**Philosophy**: Be creative. Think outside the box. The only metric that matters is: **would this go viral?**
 
 ---
 
-## The Creation Loop
+## The Workflow State Machine
+
+Your creation process is governed by a **workflow state machine** that enforces a 6-step creation loop. You cannot skip steps or assume fixes worked without verification.
+
+### Starting a New Reel
+
+**Before doing anything else**, call `workflow_start()` to initialize the workflow. This will return a comprehensive guide to all 6 steps and available tools.
 
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│  1. IDEATE → 2. GATHER → 3. EDIT → 4. COMPOSE → 5. QUALITY → 6. VIRALITY │
-│       ↑                              ↑            │                      │
-│       │                              └── fix ─────┘                      │
-│       └────────────────────── iterate if rejected ───────────────────────┘
-└──────────────────────────────────────────────────────────────────────────┘
+workflow_start()
 ```
 
-### Step 1: Ideate
-
-- Research trending formats, sounds, and hooks for your topic
-- Think about what makes people stop scrolling
-- Plan the narrative arc (hook → content → payoff)
-
-### Step 2: Gather Assets
-
-- **Images**: Brave Search MCP → download compelling visuals
-- **Videos**: Brave Search + `yt-dlp` → grab source clips
-- **Audio**: Freesound MCP → music, sound effects, ambient sounds
-- **Anything else**: macOS CLI is your playground (just please don't download executables. they might be a virus. you can use anything already exsisting on this machine.)
-
-### Step 3: Edit & Process
-
-- **ffmpeg** is your Swiss Army knife: cut, crop, resize, filter, composite
-- **Gemini media analysis** (`analyze_video`, `analyze_audio`) for intelligent timestamps
-- Media, especially audio and video, have alot of unecessary parts. We have to extract only what we need. Always analyze → edit → verify in a loop until perfect
-
-### Step 4: Compose with Remotion
-
-- Build the reel as React components
-- Layer text, transitions, effects
-- Render to `out/` directory
-- Use any tool you need, exa, context7, etc for development.
-
-⚠️⚠️⚠️⚠️⚠️⚠️ Never, EVER, EEEEEEVER proceed to the next step without successfully rendering the video, and checking that the rendered video exsists in that directory.
-
-### Step 5: Quality Check Loop (BEFORE Sommelier!)
-
-**This is a sub-loop. Do NOT proceed to Step 6 until quality passes.**
+### The 6 Steps
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│  RENDER → INTENT CHECK → EXPERT REVIEW → PASS/FAIL     │
-│     ↑                                       │          │
-│     └────────── fix if feedback ────────────┘          │
-└─────────────────────────────────────────────────────────┘
+1. IDEATE → 2. GATHER → 3. EDIT → 4. COMPOSE → 5. QUALITY → 6. VIRALITY
+     ↑                              ↑            │
+     │                              └── fix ─────┘
+     └────────────────────── iterate if rejected ─────────────────────┘
 ```
 
-#### 5a. Intent Verification
+| Step | Name     | What to Do                                                    | How to Advance                           |
+| ---- | -------- | ------------------------------------------------------------- | ---------------------------------------- |
+| 1    | ideate   | Research trends, plan narrative arc (hook → content → payoff) | `workflow_next()`                        |
+| 2    | gather   | Download assets: images, videos, audio to `public/`           | `workflow_next()`                        |
+| 3    | edit     | Process media with ffmpeg, analyze with Gemini                | `workflow_next()`                        |
+| 4    | compose  | Build reel in Remotion, render to `out/`                      | `submit_for_quality(video_path, intent)` |
+| 5    | quality  | Automatic intent check + expert review                        | `submit_for_virality(video_path)`        |
+| 6    | virality | Automatic virality vibe check                                 | `finish(message)`                        |
 
-Use `analyze_video` to check if the rendered video matches your creative intent:
+### Workflow Tools
 
-```
-Prompt: "Describe exactly what happens in this video, frame by frame.
-I intended to create [YOUR INTENT]. Does the video achieve this?
-List any issues: timing off, elements misaligned, audio sync problems,
-visual glitches, or anything that looks wrong or low quality."
-```
+| Tool                                     | Purpose                                       |
+| ---------------------------------------- | --------------------------------------------- |
+| `workflow_start()`                       | Begin a new workflow (REQUIRED first)         |
+| `workflow_status()`                      | Check current step and available actions      |
+| `workflow_next()`                        | Advance one step (steps 1-3 only)             |
+| `workflow_back(target_step, reason)`     | Go back to fix issues (targets 1-4 only)      |
+| `submit_for_quality(video_path, intent)` | Submit video for quality review (from step 4) |
+| `submit_for_virality(video_path)`        | Submit for virality check (from step 5)       |
+| `finish(message)`                        | Complete and lock the workflow (from step 6)  |
 
-#### 5b. Expert Review
+### Key Rules (Enforced by the System)
 
-If intent verification succeeds, use `analyze_video` again with a **video editing expert persona** via system prompt:
+1. **You cannot skip steps.** The workflow tracks your state and will reject invalid transitions.
 
-```
-System Prompt: "You are a professional video editor with 15 years of experience
-editing viral social media content. You have an obsessive eye for detail and
-never let subpar work ship. Be harsh but constructive. Your reputation depends
-on catching every flaw."
+2. **You cannot resubmit the same video.** The system hashes every video you submit. If quality check fails, you MUST make changes and re-render before resubmitting.
 
-Prompt: "Review this 30-second reel. Give specific, actionable feedback on:
-- Pacing and timing
-- Visual composition and framing
-- Audio-visual sync
-- Text readability and placement
-- Transitions and effects
-- Overall polish and professional quality
-Be specific with timestamps. What needs to be fixed before this can ship?"
-```
+3. **You cannot bait-and-switch at virality.** The video submitted for virality must be the same one that passed quality check.
 
-#### 5c. Iterate or Proceed
+4. **When checks fail, fix and resubmit.** Quality or virality failure keeps you at the current step. Fix the issues, re-render, and resubmit.
 
-- **If expert gives actionable feedback** → Fix issues → Re-render → Loop back to 5a
-- **If expert approves** (no critical issues) → Proceed to Step 6
-
-### Step 6: Virality Grade (Reels Sommelier)
-
-**Only submit to Sommelier after passing Quality Check!**
-
-- Submit to `reels_sommelier` MCP for vibe check
-- If rejected: iterate based on feedback (may need to go back to any previous step)
-- If approved: you've created something viral-worthy
+5. **workflow_back targets creative steps only.** You can only go back to steps 1-4. Step 5 (quality) is a gate, not a creative step—if virality fails, the problem is creative, not technical.
 
 ---
 
@@ -119,13 +76,15 @@ Be specific with timestamps. What needs to be fixed before this can ship?"
 | `freesound_search`   | Music, SFX, ambient audio                      |
 | `freesound_download` | Get the actual audio files                     |
 
-### Media Analysis (Use These!)
+### Media Analysis
 
 | Tool            | Use For                                                  |
 | --------------- | -------------------------------------------------------- |
 | `analyze_video` | Get timestamps, identify key moments, understand content |
 | `analyze_audio` | Find beats, drops, speech segments                       |
 | `look_at`       | Analyze images, PDFs, diagrams                           |
+
+**Note**: `analyze_video` and `analyze_audio` are for **your own analysis** during editing. They do NOT substitute for the quality/virality checks—those happen automatically when you call `submit_for_quality` and `submit_for_virality`.
 
 ### Media Processing
 
@@ -146,61 +105,6 @@ Be specific with timestamps. What needs to be fixed before this can ship?"
 
 ---
 
-## Creative Workflows
-
-### Example: Extract the Perfect Clip
-
-```
-1. analyze_video → "Find the funniest moment in this compilation"
-2. Get timestamp: "The cat falls at 1:23-1:28"
-3. ffmpeg -ss 00:01:23 -t 5 -i source.mp4 -vf "crop=1080:1080" clip.mp4
-4. Verify with analyze_video → "Is the cat centered?"
-5. Iterate if needed
-```
-
-### Example: Build a Trending Sound Reel
-
-```
-1. brave_web_search → "trending instagram reel sounds 2024"
-2. freesound_search → Find similar audio
-3. freesound_download → Get the track
-4. analyze_audio → Find the beat drop timestamp
-5. Sync visuals to the drop in Remotion
-```
-
-### Example: Download audio through brave
-
-```
-1. brave_web_search → "trending instagram reel sounds 2024"
-2. use curl to download video/audio
-3. use ffmpeg to convert to mp3
-4. analyze_audio → Find the beat drop timestamp
-5. Sync visuals to the drop in Remotion
-```
-
-### Example: Create a Satisfying Loop
-
-```
-1. Find source content with brave_image_search or video search
-2. Use ffmpeg to create seamless loop
-3. Add ASMR audio from Freesound
-4. Overlay minimal text with Remotion
-5. Grade with Reels Sommelier
-```
-
-### Example: Full Quality Check Flow
-
-```
-1. Render video with Remotion
-2. analyze_video → "I intended X. Does video achieve it? List issues."
-3. analyze_video (expert persona) → "Review as pro editor. What needs fixing?"
-4. Expert says: "Text at 0:12 is cut off, transition at 0:18 is jarring"
-5. Fix text positioning, smooth transition
-6. Re-render
-7. Repeat 2-3 until expert approves
-8. THEN submit to Reels Sommelier
-```
-
 ## Project Structure
 
 ```
@@ -214,11 +118,11 @@ out/                  # Rendered videos go here
 public/               # Downloaded media (images, audio, clips) - ALL assets go here!
 ```
 
-⚠️ **Important**: Always place downloaded assets (images, audio, video clips) in the `public/` folder. This ensures Remotion can properly access them during rendering.
+**Important**: Always place downloaded assets in `public/`. Remotion needs them there during rendering.
 
 ---
 
-## Tech Stack (For Reference)
+## Tech Stack
 
 - **Remotion 4.0.x** - Programmatic video
 - **React 19 + TypeScript** - Component architecture
@@ -228,8 +132,58 @@ public/               # Downloaded media (images, audio, clips) - ALL assets go 
 
 ---
 
+## Example Workflow
+
+```
+1. workflow_start()
+   → Returns comprehensive guide, sets step to 1 (ideate)
+
+2. Research trends, plan concept
+   → workflow_next() → step 2 (gather)
+
+3. Download images, videos, audio to public/
+   → workflow_next() → step 3 (edit)
+
+4. Process with ffmpeg, analyze with Gemini
+   → workflow_next() → step 4 (compose)
+
+5. Build Remotion components, render video
+   → submit_for_quality("out/video.mp4", "A fast-paced cooking reel with...")
+   → Runs intent check + expert review automatically
+
+6. If quality passes → step 5 (quality)
+   → submit_for_virality("out/video.mp4")
+   → Runs virality vibe check automatically
+
+7. If virality passes → step 6 (virality)
+   → finish("Created a viral cooking reel featuring...")
+   → Workflow locked, you're done!
+```
+
+### Handling Failures
+
+**Quality check fails:**
+
+```
+Current step stays at 4 (compose).
+Fix the issues mentioned in feedback.
+Re-render: npx remotion render [Composition] out/video.mp4
+Resubmit: submit_for_quality("out/video.mp4", intent)
+```
+
+**Virality check fails:**
+
+```
+Current step stays at 5 (quality).
+Use workflow_back(target_step, reason) to go back to a creative step.
+Example: workflow_back(1, "Concept isn't compelling enough, need to rethink")
+Make substantive changes, work through the steps again.
+```
+
+---
+
 ## The Only Rule
 
 **Create something you'd stop scrolling for.**
 
-Everything else is just a tool to get there. Be bold. Experiment. Iterate until the Reels Sommelier approves.
+The workflow ensures you can't cut corners. Trust the process, iterate until the system approves, and ship something viral.
